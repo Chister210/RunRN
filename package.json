@@ -1,0 +1,35 @@
+{
+  "name": "runrn",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "RunRN - A cute Subway Surfers-style NCLEX nursing study endless runner built with Phaser 3, Three.js, React, TypeScript, Vite, Capacitor, and Supabase.",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit",
+    "cap:sync": "cap sync",
+    "cap:android": "cap open android",
+    "cap:ios": "cap open ios"
+  },
+  "dependencies": {
+    "@capacitor/core": "^7.1.0",
+    "@supabase/supabase-js": "^2.49.4",
+    "@vercel/blob": "^2.9.0",
+    "lucide-react": "^0.511.0",
+    "phaser": "^3.90.0",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "three": "^0.176.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^7.1.0",
+    "@types/react": "^19.1.2",
+    "@types/react-dom": "^19.1.2",
+    "@types/three": "^0.176.0",
+    "@vitejs/plugin-react": "^4.4.1",
+    "typescript": "^5.8.3",
+    "vite": "^6.3.5"
+  }
+}
