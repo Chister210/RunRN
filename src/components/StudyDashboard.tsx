@@ -111,7 +111,7 @@ export function StudyDashboard({
         {/* Category Mastery Grid */}
         <section className="cute-card">
           <h2 style={{ fontSize: '1.18rem', marginBottom: 14 }}>Topic Mastery</h2>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))', gap: 12 }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(240px, 100%), 1fr))', gap: 12 }}>
             {categoryStats.map((item) => {
               return (
                 <div

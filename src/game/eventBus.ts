@@ -10,6 +10,7 @@ interface GameEventMap {
   'continue-from-review': void;
   'restart-run': void;
   'mobile-action': MobileAction;
+  'select-lane': 0 | 1 | 2;
   'settings-updated': GameSettings;
 }
 

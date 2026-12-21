@@ -200,7 +200,7 @@ export function AdminScreen({ activeEmail, onBack }: AdminScreenProps) {
               </div>
             </div>
 
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 10 }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(110px, 100%), 1fr))', gap: 10 }}>
               <div style={{ background: 'var(--sun-50)', border: '1.5px solid var(--sun-200)', borderRadius: 16, padding: 12, textAlign: 'center' }}>
                 <div style={{ fontSize: '0.74rem', fontWeight: 800, color: 'var(--sun-600)' }}>TOTAL REVIEWERS</div>
                 <div className="font-display" style={{ fontSize: '1.45rem', fontWeight: 700 }}>{users.length}</div>

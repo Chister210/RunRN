@@ -244,6 +244,13 @@ export class StudyDashScene extends Phaser.Scene {
         else if (action === 'jump') this.triggerJump();
         else if (action === 'slide') this.triggerSlide();
       }),
+      gameEvents.on('select-lane', (targetLane: 0 | 1 | 2) => {
+        if (this.isPaused || this.isGameOver || this.pendingReview || this.reactionShowcase) return;
+        if (targetLane !== this.lane) {
+          this.lane = targetLane;
+          sfx.laneSwitch();
+        }
+      }),
       gameEvents.on('settings-updated', (settings) => {
         this.config.settings = settings;
         sfx.enabled = settings.soundEnabled;

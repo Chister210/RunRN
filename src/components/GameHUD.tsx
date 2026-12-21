@@ -115,41 +115,41 @@ export function GameHUD({ hud, settings, onToggleSound, onToggleMusic, onExitToM
           </div>
 
           {/* Score + Audio + Pause */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            <div className="hud-pill" style={{ flexDirection: 'column', alignItems: 'flex-end', gap: 0, padding: '6px 16px' }}>
-              <span className="font-display" style={{ fontSize: '1.22rem', fontWeight: 700, color: 'var(--sun-600)', lineHeight: 1.1 }}>
+          <div className="hud-controls">
+            <div className="hud-pill" style={{ flexDirection: 'column', alignItems: 'flex-end', gap: 0, padding: '5px 12px' }}>
+              <span className="font-display" style={{ fontSize: 'clamp(1rem, 3.2vw, 1.22rem)', fontWeight: 700, color: 'var(--sun-600)', lineHeight: 1.1 }}>
                 {hud.score.toLocaleString()}
               </span>
-              <span style={{ fontSize: '0.72rem', fontWeight: 800, color: 'var(--ink-500)' }}>
+              <span style={{ fontSize: '0.68rem', fontWeight: 800, color: 'var(--ink-500)' }}>
                 {hud.distance}m • {hud.speedMultiplier}x
               </span>
             </div>
 
             <button
-              className="btn-icon"
+              className="btn-icon hud-icon-btn"
               style={{ pointerEvents: 'auto', opacity: settings.musicEnabled ? 1 : 0.6 }}
               onClick={onToggleMusic}
               aria-label="Toggle Music"
             >
-              <Music size={18} />
+              <Music size={17} />
             </button>
 
             <button
-              className="btn-icon"
+              className="btn-icon hud-icon-btn"
               style={{ pointerEvents: 'auto' }}
               onClick={onToggleSound}
               aria-label="Toggle Sound"
             >
-              {settings.soundEnabled ? <Volume2 size={18} /> : <VolumeX size={18} />}
+              {settings.soundEnabled ? <Volume2 size={17} /> : <VolumeX size={17} />}
             </button>
 
             <button
-              className="btn-icon"
+              className="btn-icon hud-icon-btn"
               style={{ pointerEvents: 'auto' }}
               onClick={() => gameEvents.emit('toggle-pause', undefined)}
               aria-label="Pause"
             >
-              <Pause size={18} />
+              <Pause size={17} />
             </button>
           </div>
         </div>
@@ -186,12 +186,20 @@ export function GameHUD({ hud, settings, onToggleSound, onToggleMusic, onExitToM
               {hud.activeQuiz.question.options.map((option, idx) => {
                 const selected = hud.activeQuiz?.playerLane === idx;
                 return (
-                  <div key={idx} className={`quiz-lane-card ${selected ? 'selected' : ''}`}>
+                  <button
+                    key={idx}
+                    type="button"
+                    className={`quiz-lane-card ${selected ? 'selected' : ''}`}
+                    onPointerDown={(e) => {
+                      e.stopPropagation();
+                      gameEvents.emit('select-lane', idx as 0 | 1 | 2);
+                    }}
+                  >
                     <span className="lane-letter">{LANE_LETTERS[idx]}</span>
-                    <span style={{ fontSize: 'clamp(0.76rem, 1.8vw, 0.9rem)', fontWeight: 800, color: 'var(--ink-900)', lineHeight: 1.25 }}>
+                    <span style={{ fontSize: 'clamp(0.72rem, 2.2vw, 0.9rem)', fontWeight: 800, color: 'var(--ink-900)', lineHeight: 1.22 }}>
                       {option}
                     </span>
-                  </div>
+                  </button>
                 );
               })}
             </div>

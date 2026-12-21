@@ -72,6 +72,8 @@ export class ThreeRunnerWorld {
   private readonly dynamicRoot = new THREE.Group();
   private runCycle = 0;
   private trackScroll = 0;
+  private baseCameraZ = 8.6;
+  private reactionCameraZ = 5.8;
 
   constructor(container: HTMLElement, avatarId: AvatarId = 'choco') {
     const width = container.clientWidth || window.innerWidth;
@@ -98,7 +100,8 @@ export class ThreeRunnerWorld {
     this.scene.fog = new THREE.Fog('#FEF3C7', 32, 98);
 
     this.camera = new THREE.PerspectiveCamera(58, width / height, 0.1, 140);
-    this.camera.position.set(0, 4.9, 8.6);
+    this.applyResponsiveCamera(width, height);
+    this.camera.position.set(0, 4.9, this.baseCameraZ);
     this.camera.lookAt(0, 1.4, -14);
 
     this.setupLights();
@@ -947,7 +950,7 @@ export class ThreeRunnerWorld {
 
     this.camera.position.x = THREE.MathUtils.lerp(this.camera.position.x, player.x * 0.42, Math.min(1, dt * 7));
     this.camera.position.y = THREE.MathUtils.lerp(this.camera.position.y, 4.85 + player.y * 0.28, Math.min(1, dt * 6));
-    this.camera.position.z = THREE.MathUtils.lerp(this.camera.position.z, 8.6, Math.min(1, dt * 6));
+    this.camera.position.z = THREE.MathUtils.lerp(this.camera.position.z, this.baseCameraZ, Math.min(1, dt * 6));
     this.camera.lookAt(player.x * 0.25, 1.5 + player.y * 0.2, -14);
   }
 
@@ -995,7 +998,7 @@ export class ThreeRunnerWorld {
     const px = this.runnerGroup.position.x;
     this.camera.position.x = THREE.MathUtils.lerp(this.camera.position.x, px * 0.72, Math.min(1, dt * 6));
     this.camera.position.y = THREE.MathUtils.lerp(this.camera.position.y, 3.3, Math.min(1, dt * 6));
-    this.camera.position.z = THREE.MathUtils.lerp(this.camera.position.z, 5.8, Math.min(1, dt * 6));
+    this.camera.position.z = THREE.MathUtils.lerp(this.camera.position.z, this.reactionCameraZ, Math.min(1, dt * 6));
     this.camera.lookAt(px * 0.85, 1.35 + this.runnerGroup.position.y * 0.3, 0);
 
     this.groundShadow.position.x = px;
@@ -1007,10 +1010,26 @@ export class ThreeRunnerWorld {
     this.renderer.render(this.scene, this.camera);
   }
 
+  private applyResponsiveCamera(width: number, height: number): void {
+    const aspect = width / Math.max(1, height);
+    this.camera.aspect = aspect;
+    if (aspect < 0.85) {
+      // Portrait phone: widen vertical FOV & pull camera back so all 3 lanes (A/B/C) stay fully visible
+      const t = THREE.MathUtils.clamp((0.85 - aspect) / 0.42, 0, 1);
+      this.camera.fov = THREE.MathUtils.lerp(58, 78, t);
+      this.baseCameraZ = THREE.MathUtils.lerp(8.6, 10.6, t);
+      this.reactionCameraZ = THREE.MathUtils.lerp(5.8, 7.2, t);
+    } else {
+      this.camera.fov = 58;
+      this.baseCameraZ = 8.6;
+      this.reactionCameraZ = 5.8;
+    }
+    this.camera.updateProjectionMatrix();
+  }
+
   public resize(width: number, height: number): void {
     if (width <= 0 || height <= 0) return;
-    this.camera.aspect = width / height;
-    this.camera.updateProjectionMatrix();
+    this.applyResponsiveCamera(width, height);
     this.renderer.setSize(width, height);
   }
 

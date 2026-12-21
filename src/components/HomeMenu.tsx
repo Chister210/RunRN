@@ -62,25 +62,25 @@ export function HomeMenu({
     <div className="page-shell">
       <div className="page-container">
         {/* Top Header Bar */}
-        <header style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
+        <header className="top-nav-bar">
           <div className="pill-badge" style={{ background: '#FFFFFF', border: '2px solid var(--sun-300)' }}>
-            <User size={15} color="#B45309" />
-            <span>{profile.displayName}</span>
+            <User size={15} color="#B45309" style={{ flexShrink: 0 }} />
+            <span className="user-name-pill">{profile.displayName}</span>
           </div>
 
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+          <div className="top-nav-actions">
             {isAdmin && onOpenAdmin && (
               <button className="btn-white" onClick={onOpenAdmin} title="Owner Admin Directory">
-                <Shield size={17} />
+                <Shield size={16} />
                 <span>Admin</span>
               </button>
             )}
             <button className="btn-white" onClick={onOpenDashboard}>
-              <BookOpen size={17} />
+              <BookOpen size={16} />
               <span>Study Hub</span>
             </button>
             <button className="btn-icon" onClick={onOpenSettings} aria-label="Settings">
-              <Settings size={20} />
+              <Settings size={19} />
             </button>
           </div>
         </header>
