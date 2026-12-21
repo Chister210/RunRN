@@ -41,35 +41,35 @@ export function SettingsScreen({
             <ArrowLeft size={18} />
             <span>Back</span>
           </button>
-          <div className="pill-badge" style={{ background: '#FFFFFF', border: '2px solid var(--pink-200)' }}>
+          <div className="pill-badge" style={{ background: '#FFFFFF', border: '2px solid var(--sun-300)' }}>
             <span>Settings & Sync</span>
           </div>
         </header>
 
-        {/* Nurse Profile & Gameplay Settings */}
+        {/* Reviewer Profile & Gameplay Settings */}
         <section className="cute-card" style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
-          <h1 style={{ fontSize: '1.65rem', color: 'var(--pink-600)' }}>RunRN Settings ⚙️</h1>
+          <h1 style={{ fontSize: '1.6rem', color: 'var(--ink-900)' }}>Settings</h1>
 
           <div>
             <label style={{ display: 'block', fontWeight: 800, fontSize: '0.88rem', marginBottom: 6 }}>
-              Nurse Display Name
+              Reviewer Display Name
             </label>
             <input
               className="cute-input"
-              value={settings.nurseName}
+              value={settings.playerName}
               maxLength={24}
-              onChange={(e) => update('nurseName', e.target.value)}
-              placeholder="Nurse Alexa"
+              onChange={(e) => update('playerName', e.target.value)}
+              placeholder="Reviewer"
             />
           </div>
 
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12 }}>
             <div>
               <div style={{ fontWeight: 800, display: 'flex', alignItems: 'center', gap: 6 }}>
-                <Music size={17} color="#E63279" /> Background Music
+                <Music size={17} color="#D97706" /> Background Music
               </div>
-              <div style={{ fontSize: '0.82rem', color: 'var(--berry-500)', fontWeight: 600 }}>
-                Dreamy menu lullaby & upbeat run synth loop
+              <div style={{ fontSize: '0.82rem', color: 'var(--ink-500)', fontWeight: 600 }}>
+                Calm menu melody & upbeat review run loop
               </div>
             </div>
             <button
@@ -84,10 +84,10 @@ export function SettingsScreen({
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12 }}>
             <div>
               <div style={{ fontWeight: 800, display: 'flex', alignItems: 'center', gap: 6 }}>
-                <Volume2 size={17} color="#E63279" /> Cute Sound Effects
+                <Volume2 size={17} color="#D97706" /> Sound Effects
               </div>
-              <div style={{ fontSize: '0.82rem', color: 'var(--berry-500)', fontWeight: 600 }}>
-                Chimes for pills, jumps, and NCLEX streaks
+              <div style={{ fontSize: '0.82rem', color: 'var(--ink-500)', fontWeight: 600 }}>
+                Chimes for golden stars, jumps, and answer streaks
               </div>
             </div>
             <button
@@ -102,7 +102,7 @@ export function SettingsScreen({
           <div>
             <div style={{ display: 'flex', justifyContent: 'space-between', fontWeight: 800, fontSize: '0.88rem', marginBottom: 6 }}>
               <span>Audio Volume</span>
-              <span style={{ color: 'var(--pink-600)' }}>{Math.round(settings.musicVolume * 100)}%</span>
+              <span style={{ color: 'var(--sun-600)' }}>{Math.round(settings.musicVolume * 100)}%</span>
             </div>
             <input
               type="range"
@@ -111,15 +111,15 @@ export function SettingsScreen({
               step={0.05}
               value={settings.musicVolume}
               onChange={(e) => update('musicVolume', Number(e.target.value))}
-              style={{ width: '100%', accentColor: '#FF4D91' }}
+              style={{ width: '100%', accentColor: '#F59E0B' }}
             />
           </div>
 
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12 }}>
             <div>
               <div style={{ fontWeight: 800 }}>Show Mnemonic & Rationale Toasts</div>
-              <div style={{ fontSize: '0.82rem', color: 'var(--berry-500)', fontWeight: 600 }}>
-                Pop up study tips right after each quiz gate
+              <div style={{ fontSize: '0.82rem', color: 'var(--ink-500)', fontWeight: 600 }}>
+                Display quick study tips right after quiz gates
               </div>
             </div>
             <button
@@ -134,10 +134,10 @@ export function SettingsScreen({
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12 }}>
             <div>
               <div style={{ fontWeight: 800, display: 'flex', alignItems: 'center', gap: 6 }}>
-                <Smartphone size={17} color="#E63279" /> On-Screen Touch Buttons
+                <Smartphone size={17} color="#D97706" /> On-Screen Touch Buttons
               </div>
-              <div style={{ fontSize: '0.82rem', color: 'var(--berry-500)', fontWeight: 600 }}>
-                Show directional buttons in addition to swipe gestures
+              <div style={{ fontSize: '0.82rem', color: 'var(--ink-500)', fontWeight: 600 }}>
+                Show directional buttons in addition to swipe controls
               </div>
             </div>
             <button
@@ -150,50 +150,55 @@ export function SettingsScreen({
           </div>
         </section>
 
-        {/* Email Account Panel */}
-        <section className="cute-card" style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10 }}>
-            <h2 style={{ fontSize: '1.2rem', display: 'flex', alignItems: 'center', gap: 8 }}>
-              {isSupabaseConfigured ? <Cloud size={20} color="#E63279" /> : <Mail size={20} color="#E63279" />}
-              <span>Student Email Account</span>
-            </h2>
-            <span className="pill-badge">
-              {isSupabaseConfigured ? 'Cloud Synced' : 'Local Account'}
+        {/* Signed-in Account & Sync */}
+        <section className="cute-card" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+          <h2 style={{ fontSize: '1.15rem', display: 'flex', alignItems: 'center', gap: 8 }}>
+            <Cloud size={19} color="#D97706" />
+            <span>Account & Progress</span>
+          </h2>
+
+          <div
+            style={{
+              background: 'var(--sun-50)',
+              border: '1.5px solid var(--sun-200)',
+              borderRadius: 16,
+              padding: '12px 14px',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              flexWrap: 'wrap',
+              gap: 10,
+            }}
+          >
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontWeight: 800, fontSize: '0.9rem' }}>
+              <Mail size={16} color="#D97706" />
+              <span>{activeEmail}</span>
+            </div>
+            <span className="pill-badge" style={{ fontSize: '0.76rem' }}>
+              <UserCheck size={13} />
+              <span>{isSupabaseConfigured ? 'Cloud Sync Active' : 'Local Profile Saved'}</span>
             </span>
           </div>
 
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontWeight: 800, color: '#059669' }}>
-              <UserCheck size={18} />
-              <span>{activeEmail}</span>
-            </div>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, marginTop: 4 }}>
             <button className="btn-white" onClick={onSignOut}>
               <LogOut size={16} />
-              <span>Sign Out / Switch Email</span>
+              <span>Switch Email / Sign Out</span>
+            </button>
+
+            <button
+              className="btn-white"
+              style={{ color: '#DC2626', borderColor: '#FECACA' }}
+              onClick={() => {
+                if (window.confirm('Reset all local high scores and topic mastery?')) {
+                  onResetProgress();
+                }
+              }}
+            >
+              <Trash2 size={16} />
+              <span>Reset Progress</span>
             </button>
           </div>
-        </section>
-
-        {/* Danger Zone */}
-        <section className="cute-card" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12 }}>
-          <div>
-            <div style={{ fontWeight: 800, color: '#E11D48' }}>Reset Local Study Data</div>
-            <div style={{ fontSize: '0.82rem', color: 'var(--berry-500)', fontWeight: 600 }}>
-              Clears local high score, mastery bars, and shift history
-            </div>
-          </div>
-          <button
-            className="btn-white"
-            style={{ color: '#E11D48', borderColor: '#FECDD3' }}
-            onClick={() => {
-              if (window.confirm('Reset your local RunRN study progress and high score?')) {
-                onResetProgress();
-              }
-            }}
-          >
-            <Trash2 size={16} />
-            <span>Reset</span>
-          </button>
         </section>
       </div>
     </div>

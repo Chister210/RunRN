@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
-import { createRunRNGame } from '../game/createPhaserGame';
-import type { RunConfig } from '../game/RunRNScene';
+import { createStudyDashGame } from '../game/createPhaserGame';
+import type { RunConfig } from '../game/StudyDashScene';
 
 interface GameCanvasProps {
   config: RunConfig;
@@ -13,7 +13,7 @@ export function GameCanvas({ config }: GameCanvasProps) {
     const host = hostRef.current;
     if (!host) return;
 
-    const instance = createRunRNGame(host, config);
+    const instance = createStudyDashGame(host, config);
     return () => {
       instance.destroy();
     };

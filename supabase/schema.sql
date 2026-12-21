@@ -1,13 +1,13 @@
--- RunRN Supabase Schema
+-- StudyDash Supabase Schema
 -- Run this SQL in your Supabase SQL Editor to enable cloud sync, user profiles, and leaderboards.
 
 create extension if not exists "pgcrypto";
 
--- 1. Nursing student profiles
+-- 1. Reviewer profiles
 create table if not exists public.profiles (
   id uuid primary key references auth.users(id) on delete cascade,
-  display_name text not null default 'Nurse Runner',
-  nursing_school text,
+  display_name text not null default 'StudyDash Reviewer',
+  review_center text,
   high_score integer not null default 0,
   total_xp integer not null default 0,
   study_streak integer not null default 0,

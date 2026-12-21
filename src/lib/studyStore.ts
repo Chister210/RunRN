@@ -1,36 +1,35 @@
 import { supabase, isSupabaseConfigured } from './supabase';
 import type {
+  DrillSessionSummary,
   GameSettings,
   QuestionMasteryRecord,
   RunSummary,
   StudyProfile,
-  WardSessionSummary,
 } from '../types/game';
 
 export const ADMIN_EMAIL = 'chestergreg14@gmail.com';
 
-const ACTIVE_EMAIL_KEY = 'runrn_active_email_v1';
+const ACTIVE_EMAIL_KEY = 'studydash_active_email_v1';
 
 const BASE_KEYS = {
-  profile: 'runrn_profile_v1',
-  runs: 'runrn_runs_v1',
-  mastery: 'runrn_mastery_v1',
-  settings: 'runrn_settings_v1',
+  profile: 'studydash_profile_v1',
+  runs: 'studydash_runs_v1',
+  mastery: 'studydash_mastery_v1',
+  settings: 'studydash_settings_v1',
 };
 
 export function normalizeEmail(email: string): string {
   return email.trim().toLowerCase();
 }
 
-export function deriveNurseNameFromEmail(rawEmail: string): string {
+export function deriveReviewerNameFromEmail(rawEmail: string): string {
   const email = normalizeEmail(rawEmail);
   const localPart = email.split('@')[0] ?? '';
   const firstSegment = localPart.split(/[._\-+\s]+/).find((seg) => /[a-zA-Z]/.test(seg)) ?? localPart;
   const lettersOnly = firstSegment.replace(/^[^a-zA-Z]+|[^a-zA-Z]+$/g, '').replace(/\d+$/g, '');
   const clean = lettersOnly || firstSegment.replace(/[^a-zA-Z]/g, '');
-  if (!clean) return 'Nurse';
-  const capitalized = clean.charAt(0).toUpperCase() + clean.slice(1).toLowerCase();
-  return `Nurse ${capitalized}`;
+  if (!clean) return 'Reviewer';
+  return clean.charAt(0).toUpperCase() + clean.slice(1).toLowerCase();
 }
 
 export function getActiveEmail(): string | null {
@@ -49,41 +48,20 @@ export function signInWithEmailLocal(rawEmail: string): string {
   const email = normalizeEmail(rawEmail);
   localStorage.setItem(ACTIVE_EMAIL_KEY, email);
 
-  // Migrate any legacy un-namespaced data to the first email that signs in on this browser
-  const hasScopedProfile = localStorage.getItem(scopedKey(BASE_KEYS.profile, email));
-  const legacyProfile = localStorage.getItem(BASE_KEYS.profile);
-  if (!hasScopedProfile && legacyProfile) {
-    localStorage.setItem(scopedKey(BASE_KEYS.profile, email), legacyProfile);
-    localStorage.removeItem(BASE_KEYS.profile);
-
-    for (const k of [BASE_KEYS.runs, BASE_KEYS.mastery, BASE_KEYS.settings]) {
-      const legacyVal = localStorage.getItem(k);
-      if (legacyVal && !localStorage.getItem(scopedKey(k, email))) {
-        localStorage.setItem(scopedKey(k, email), legacyVal);
-        localStorage.removeItem(k);
-      }
-    }
-  }
-
-  // Derive default display name from email's first name unless the user already customized it
-  const derivedName = deriveNurseNameFromEmail(email);
+  const derivedName = deriveReviewerNameFromEmail(email);
   const prof = loadProfile();
-  const isGenericDefault =
-    !prof.displayName || prof.displayName === 'Nurse Bestie' || prof.displayName === 'Nurse Alexa';
+  const isGenericDefault = !prof.displayName || prof.displayName === 'Reviewer';
   const nextName = isGenericDefault ? derivedName : prof.displayName;
   if (prof.email !== email || prof.displayName !== nextName) {
     saveProfile({ ...prof, email, displayName: nextName });
   }
 
   const currentSettings = loadSettings();
-  const isGenericSetting =
-    !currentSettings.nurseName ||
-    currentSettings.nurseName === 'Nurse Bestie' ||
-    currentSettings.nurseName === 'Nurse Alexa';
-  if (isGenericSetting && currentSettings.nurseName !== nextName) {
+  const isGenericSetting = !currentSettings.playerName || currentSettings.playerName === 'Reviewer';
+  if (isGenericSetting && currentSettings.playerName !== nextName) {
     localStorage.setItem(
       scopedKey(BASE_KEYS.settings, email),
-      JSON.stringify({ ...currentSettings, nurseName: nextName })
+      JSON.stringify({ ...currentSettings, playerName: nextName })
     );
   }
 
@@ -99,14 +77,14 @@ export const DEFAULT_SETTINGS: GameSettings = {
   musicEnabled: true,
   musicVolume: 0.7,
   difficulty: 'standard',
-  avatarId: 'skylie',
+  avatarId: 'choco',
   showRationaleToast: true,
   showTouchControls: false,
-  nurseName: 'Nurse Alexa',
+  playerName: 'Reviewer',
 };
 
 export const DEFAULT_PROFILE: StudyProfile = {
-  displayName: 'Nurse Alexa',
+  displayName: 'Reviewer',
   highScore: 0,
   totalXp: 0,
   studyStreak: 1,
@@ -125,17 +103,17 @@ function safeParse<T>(raw: string | null, fallback: T): T {
 
 export function loadSettings(): GameSettings {
   const activeEmail = getActiveEmail();
-  const fallbackName = activeEmail ? deriveNurseNameFromEmail(activeEmail) : DEFAULT_SETTINGS.nurseName;
+  const fallbackName = activeEmail ? deriveReviewerNameFromEmail(activeEmail) : DEFAULT_SETTINGS.playerName;
   const merged = {
     ...DEFAULT_SETTINGS,
-    nurseName: fallbackName,
+    playerName: fallbackName,
     ...safeParse<Partial<GameSettings>>(localStorage.getItem(scopedKey(BASE_KEYS.settings)), {}),
   };
-  if (merged.avatarId !== 'skylie' && merged.avatarId !== 'aia') {
-    merged.avatarId = 'aia';
+  if (merged.avatarId !== 'choco' && merged.avatarId !== 'mikmik') {
+    merged.avatarId = 'choco';
   }
-  if (!merged.nurseName || merged.nurseName === 'Nurse Bestie') {
-    merged.nurseName = fallbackName;
+  if (!merged.playerName) {
+    merged.playerName = fallbackName;
   }
   return merged;
 }
@@ -143,20 +121,20 @@ export function loadSettings(): GameSettings {
 export function saveSettings(settings: GameSettings): void {
   localStorage.setItem(scopedKey(BASE_KEYS.settings), JSON.stringify(settings));
   const profile = loadProfile();
-  if (settings.nurseName && settings.nurseName !== profile.displayName) {
-    saveProfile({ ...profile, displayName: settings.nurseName });
+  if (settings.playerName && settings.playerName !== profile.displayName) {
+    saveProfile({ ...profile, displayName: settings.playerName });
   }
 }
 
 export function loadProfile(): StudyProfile {
   const activeEmail = getActiveEmail() ?? undefined;
-  const fallbackName = activeEmail ? deriveNurseNameFromEmail(activeEmail) : DEFAULT_PROFILE.displayName;
+  const fallbackName = activeEmail ? deriveReviewerNameFromEmail(activeEmail) : DEFAULT_PROFILE.displayName;
   const merged = {
     ...DEFAULT_PROFILE,
     displayName: fallbackName,
     ...safeParse<Partial<StudyProfile>>(localStorage.getItem(scopedKey(BASE_KEYS.profile)), {}),
   };
-  if (!merged.displayName || merged.displayName === 'Nurse Bestie') {
+  if (!merged.displayName) {
     merged.displayName = fallbackName;
   }
   if (activeEmail && !merged.email) {
@@ -228,7 +206,6 @@ export async function recordCompletedRun(run: RunSummary): Promise<{
   }
   localStorage.setItem(scopedKey(BASE_KEYS.mastery), JSON.stringify(mastery));
 
-  // Best-effort sync to Supabase if configured & authenticated
   if (isSupabaseConfigured && supabase) {
     try {
       const { data: userData } = await supabase.auth.getUser();
@@ -271,14 +248,14 @@ export async function recordCompletedRun(run: RunSummary): Promise<{
         }
       }
     } catch (err) {
-      console.warn('[RunRN] Supabase sync skipped:', err);
+      console.warn('[StudyDash] Supabase sync skipped:', err);
     }
   }
 
   return { profile: nextProfile, runs: nextRuns, mastery };
 }
 
-export async function recordWardSession(session: WardSessionSummary): Promise<{
+export async function recordDrillSession(session: DrillSessionSummary): Promise<{
   profile: StudyProfile;
   mastery: Record<string, QuestionMasteryRecord>;
 }> {
@@ -319,7 +296,6 @@ export async function recordWardSession(session: WardSessionSummary): Promise<{
   }
   localStorage.setItem(scopedKey(BASE_KEYS.mastery), JSON.stringify(mastery));
 
-  // Best-effort sync to Supabase if configured & authenticated
   if (isSupabaseConfigured && supabase) {
     try {
       const { data: userData } = await supabase.auth.getUser();
@@ -350,7 +326,7 @@ export async function recordWardSession(session: WardSessionSummary): Promise<{
         }
       }
     } catch (err) {
-      console.warn('[RunRN] Supabase ward sync skipped:', err);
+      console.warn('[StudyDash] Supabase drill sync skipped:', err);
     }
   }
 

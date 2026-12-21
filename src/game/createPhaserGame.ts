@@ -1,22 +1,19 @@
 import Phaser from 'phaser';
-import { RunRNScene, type RunConfig } from './RunRNScene';
+import { StudyDashScene, type RunConfig } from './StudyDashScene';
 import { ThreeRunnerWorld } from './ThreeRunnerWorld';
 
-export interface RunRNGameInstance {
+export interface StudyDashGameInstance {
   destroy: () => void;
 }
 
 /**
- * Boots the Three.js 3D runner world and mounts the transparent Phaser 3 game canvas
- * directly above it. Phaser 3 drives the game loop, input, collisions, and 2D VFX while
- * Three.js renders the 3D Subway Surfers hospital corridor.
+ * Boots the Three.js 3D Library & Review Hall world and mounts the transparent Phaser 3
+ * game canvas directly above it.
  */
-export function createRunRNGame(container: HTMLElement, config: RunConfig): RunRNGameInstance {
-  // 1. Mount Three.js WebGL 3D world canvas inside container
+export function createStudyDashGame(container: HTMLElement, config: RunConfig): StudyDashGameInstance {
   const threeWorld = new ThreeRunnerWorld(container, config.settings.avatarId);
 
-  // 2. Create Phaser 3 Scene and attach Three.js world
-  const scene = new RunRNScene();
+  const scene = new StudyDashScene();
   scene.attachWorld(threeWorld, config);
 
   const phaserHost = document.createElement('div');

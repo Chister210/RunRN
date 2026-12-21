@@ -2,19 +2,19 @@ import {
   ArrowLeft,
   BookOpen,
   CheckCircle2,
+  ClipboardCheck,
   Flame,
+  Lightbulb,
   Play,
-  Sparkles,
-  Stethoscope,
   Target,
   Trophy,
 } from 'lucide-react';
 import { useState } from 'react';
-import { CATEGORY_META, NURSING_CATEGORIES, NURSING_QUESTIONS } from '../data/questions';
+import { CATEGORY_META, STUDY_CATEGORIES, STUDY_QUESTIONS } from '../data/questions';
 import type {
-  NursingCategory,
   QuestionMasteryRecord,
   RunSummary,
+  StudyCategory,
   StudyProfile,
 } from '../types/game';
 
@@ -22,8 +22,8 @@ interface StudyDashboardProps {
   profile: StudyProfile;
   runs: RunSummary[];
   mastery: Record<string, QuestionMasteryRecord>;
-  onPracticeTopic: (category: NursingCategory) => void;
-  onStudyTopic: (category: NursingCategory) => void;
+  onPracticeTopic: (category: StudyCategory) => void;
+  onStudyTopic: (category: StudyCategory) => void;
   onBack: () => void;
 }
 
@@ -42,9 +42,8 @@ export function StudyDashboard({
   const totalCorrect = allMastery.reduce((s, m) => s + m.timesCorrect, 0);
   const overallAccuracy = totalSeen > 0 ? Math.round((totalCorrect / totalSeen) * 100) : 0;
 
-  // Per-category stats
-  const categoryStats = NURSING_CATEGORIES.map((cat) => {
-    const questions = NURSING_QUESTIONS.filter((q) => q.category === cat);
+  const categoryStats = STUDY_CATEGORIES.map((cat) => {
+    const questions = STUDY_QUESTIONS.filter((q) => q.category === cat);
     let seen = 0;
     let correct = 0;
     let mastered = 0;
@@ -63,13 +62,12 @@ export function StudyDashboard({
     return { cat, total: questions.length, seen, accuracy, mastered, progress };
   });
 
-  // Questions needing review (seen and accuracy < 80%, or unseen sample)
-  const reviewDeck = NURSING_QUESTIONS.filter((q) => {
+  const reviewDeck = STUDY_QUESTIONS.filter((q) => {
     const m = mastery[q.id];
     if (!m) return false;
     return m.timesCorrect / m.timesSeen < 0.85;
   });
-  const displayDeck = reviewDeck.length > 0 ? reviewDeck : NURSING_QUESTIONS.slice(0, 5);
+  const displayDeck = reviewDeck.length > 0 ? reviewDeck : STUDY_QUESTIONS.slice(0, 6);
 
   return (
     <div className="page-shell">
@@ -80,9 +78,9 @@ export function StudyDashboard({
             <ArrowLeft size={18} />
             <span>Back</span>
           </button>
-          <div className="pill-badge" style={{ background: '#FFFFFF', border: '2px solid var(--pink-200)' }}>
+          <div className="pill-badge" style={{ background: '#FFFFFF', border: '2px solid var(--sun-300)' }}>
             <BookOpen size={15} />
-            <span>NCLEX Study Hub</span>
+            <span>Study Hub</span>
           </div>
         </header>
 
@@ -90,9 +88,9 @@ export function StudyDashboard({
         <section className="cute-card">
           <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 16 }}>
             <div>
-              <h1 style={{ fontSize: '1.85rem', color: 'var(--pink-600)' }}>Your Nursing Progress 💖</h1>
-              <p style={{ color: 'var(--berry-700)', fontWeight: 700, marginTop: 4 }}>
-                Keep running shifts to master all {NURSING_QUESTIONS.length} high-yield NCLEX cards!
+              <h1 style={{ fontSize: '1.8rem', color: 'var(--ink-900)' }}>Your Review Progress</h1>
+              <p style={{ color: 'var(--ink-700)', fontWeight: 700, marginTop: 4 }}>
+                Track your mastery across all {STUDY_QUESTIONS.length} review questions.
               </p>
             </div>
 
@@ -112,56 +110,53 @@ export function StudyDashboard({
 
         {/* Category Mastery Grid */}
         <section className="cute-card">
-          <h2 style={{ fontSize: '1.22rem', marginBottom: 14 }}>Topic Mastery</h2>
+          <h2 style={{ fontSize: '1.18rem', marginBottom: 14 }}>Topic Mastery</h2>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))', gap: 12 }}>
             {categoryStats.map((item) => {
-              const meta = CATEGORY_META[item.cat];
               return (
                 <div
                   key={item.cat}
                   style={{
+                    background: 'var(--sun-50)',
+                    border: '2px solid var(--sun-200)',
                     borderRadius: 20,
-                    border: '2px solid var(--pink-100)',
-                    background: 'var(--pink-50)',
-                    padding: 15,
+                    padding: 14,
                     display: 'flex',
                     flexDirection: 'column',
                     gap: 10,
                   }}
                 >
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                    <span className="font-display" style={{ fontWeight: 700, fontSize: '1.05rem' }}>
-                      {meta.emoji} {item.cat}
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
+                    <span style={{ fontWeight: 800, fontSize: '0.94rem', color: 'var(--ink-900)' }}>
+                      {item.cat}
                     </span>
-                    <span style={{ fontSize: '0.82rem', fontWeight: 800, color: 'var(--pink-600)' }}>
-                      {item.mastered}/{item.total} mastered
+                    <span className="pill-badge" style={{ fontSize: '0.74rem', padding: '3px 9px' }}>
+                      {item.mastered}/{item.total}
                     </span>
                   </div>
 
                   <div className="progress-track">
-                    <div className="progress-fill" style={{ width: `${Math.max(4, item.progress)}%` }} />
+                    <div className="progress-fill" style={{ width: `${item.progress}%` }} />
                   </div>
 
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                    <span style={{ fontSize: '0.8rem', fontWeight: 700, color: 'var(--berry-500)' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
+                    <span style={{ fontSize: '0.78rem', fontWeight: 700, color: 'var(--ink-500)' }}>
                       {item.seen > 0 ? `${item.accuracy}% accuracy` : 'Not practiced yet'}
                     </span>
                     <div style={{ display: 'flex', gap: 6 }}>
                       <button
                         className="btn-white"
-                        style={{ padding: '6px 11px', fontSize: '0.8rem' }}
+                        style={{ padding: '6px 11px', fontSize: '0.78rem' }}
                         onClick={() => onStudyTopic(item.cat)}
                       >
-                        <Stethoscope size={13} />
-                        <span>Study</span>
+                        <ClipboardCheck size={13} /> Drill
                       </button>
                       <button
-                        className="btn-white"
-                        style={{ padding: '6px 11px', fontSize: '0.8rem' }}
+                        className="btn-primary"
+                        style={{ padding: '6px 12px', fontSize: '0.78rem', boxShadow: '0 3px 0 #b45309' }}
                         onClick={() => onPracticeTopic(item.cat)}
                       >
-                        <Play size={13} fill="#E63279" />
-                        <span>Run</span>
+                        <Play size={13} fill="currentColor" /> Run
                       </button>
                     </div>
                   </div>
@@ -171,56 +166,55 @@ export function StudyDashboard({
           </div>
         </section>
 
-        {/* Flashcard Quick Review Deck */}
+        {/* Quick Flashcard Review */}
         <section className="cute-card">
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
             <h2 style={{ fontSize: '1.22rem' }}>
-              {reviewDeck.length > 0 ? 'Needs Review Flashcards' : 'Quick NCLEX Warm-Up Cards'}
+              {reviewDeck.length > 0 ? 'Focus Review Cards (Missed Items)' : 'Sample LET Study Cards'}
             </h2>
-            <span style={{ fontSize: '0.82rem', fontWeight: 700, color: 'var(--berry-500)' }}>
-              Tap a card to reveal rationale
-            </span>
+            <span className="pill-badge">{displayDeck.length} Cards</span>
           </div>
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-            {displayDeck.slice(0, 6).map((q) => {
-              const isOpen = revealedCardId === q.id;
+            {displayDeck.slice(0, 8).map((q) => {
+              const revealed = revealedCardId === q.id;
+              const meta = CATEGORY_META[q.category];
               return (
                 <button
                   key={q.id}
-                  onClick={() => setRevealedCardId(isOpen ? null : q.id)}
+                  onClick={() => setRevealedCardId(revealed ? null : q.id)}
                   style={{
                     textAlign: 'left',
+                    background: '#FFFFFF',
+                    border: `2px solid ${revealed ? 'var(--sun-400)' : 'var(--sun-200)'}`,
                     borderRadius: 18,
-                    border: `2px solid ${isOpen ? 'var(--pink-400)' : 'var(--pink-200)'}`,
-                    background: isOpen ? 'var(--pink-50)' : '#FFFFFF',
                     padding: 14,
                     transition: 'all 0.14s ease',
                   }}
                 >
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
-                    <span className="pill-badge" style={{ fontSize: '0.74rem' }}>
-                      {CATEGORY_META[q.category].emoji} {q.category}
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
+                    <span className="pill-badge" style={{ background: meta.bg, color: meta.color, fontSize: '0.74rem' }}>
+                      {q.category}
                     </span>
-                    <span style={{ fontSize: '0.78rem', fontWeight: 800, color: 'var(--pink-500)' }}>
-                      {isOpen ? 'Hide Answer' : 'Tap to Reveal'}
+                    <span style={{ fontSize: '0.76rem', fontWeight: 800, color: 'var(--sun-600)' }}>
+                      {revealed ? 'Tap to hide' : 'Tap to reveal answer'}
                     </span>
                   </div>
-                  <div className="font-display" style={{ fontWeight: 700, fontSize: '1.02rem', marginTop: 6 }}>
-                    {q.prompt}
-                  </div>
-                  {isOpen && (
-                    <div style={{ marginTop: 10, paddingTop: 10, borderTop: '2px dashed var(--pink-200)' }}>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: 6, color: '#059669', fontWeight: 800, fontSize: '0.9rem' }}>
+                  <div style={{ fontWeight: 800, fontSize: '0.94rem', color: 'var(--ink-900)' }}>{q.prompt}</div>
+
+                  {revealed && (
+                    <div style={{ marginTop: 10, paddingTop: 10, borderTop: '1.5px dashed var(--sun-200)' }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 6, color: '#059669', fontWeight: 800, fontSize: '0.88rem', marginBottom: 4 }}>
                         <CheckCircle2 size={16} />
                         <span>{q.options[q.correctLane]}</span>
                       </div>
-                      <p style={{ fontSize: '0.86rem', color: 'var(--berry-700)', fontWeight: 600, marginTop: 5, lineHeight: 1.45 }}>
+                      <p style={{ fontSize: '0.84rem', fontWeight: 600, color: 'var(--ink-700)', lineHeight: 1.45 }}>
                         {q.rationale}
                       </p>
                       {q.mnemonic && (
-                        <div style={{ marginTop: 6, fontSize: '0.82rem', fontWeight: 800, color: 'var(--pink-600)', display: 'inline-flex', alignItems: 'center', gap: 5 }}>
-                          <Sparkles size={14} /> {q.mnemonic}
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginTop: 6, fontSize: '0.8rem', fontWeight: 800, color: '#92400E' }}>
+                          <Lightbulb size={14} />
+                          <span>{q.mnemonic}</span>
                         </div>
                       )}
                     </div>
@@ -231,44 +225,40 @@ export function StudyDashboard({
           </div>
         </section>
 
-        {/* Recent Shift History */}
-        <section className="cute-card">
-          <h2 style={{ fontSize: '1.22rem', marginBottom: 12 }}>Recent Shifts</h2>
-          {runs.length === 0 ? (
-            <p style={{ color: 'var(--berry-500)', fontWeight: 700, textAlign: 'center', padding: '14px 0' }}>
-              No shifts logged yet — hit Start Shift to begin your nursing streak!
-            </p>
-          ) : (
+        {/* Recent Runs */}
+        {runs.length > 0 && (
+          <section className="cute-card">
+            <h2 style={{ fontSize: '1.22rem', marginBottom: 12 }}>Recent Runs</h2>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
               {runs.slice(0, 6).map((r) => (
                 <div
                   key={r.id}
                   style={{
                     display: 'flex',
-                    flexWrap: 'wrap',
                     justifyContent: 'space-between',
                     alignItems: 'center',
+                    flexWrap: 'wrap',
                     gap: 8,
-                    padding: '11px 14px',
-                    borderRadius: 16,
-                    background: 'var(--pink-50)',
-                    border: '1.5px solid var(--pink-100)',
+                    background: 'var(--sun-50)',
+                    border: '1.5px solid var(--sun-200)',
+                    borderRadius: 14,
+                    padding: '10px 14px',
                   }}
                 >
                   <div>
-                    <div className="font-display" style={{ fontWeight: 700 }}>
-                      {r.category} • {r.score.toLocaleString()} pts
-                    </div>
-                    <div style={{ fontSize: '0.78rem', fontWeight: 700, color: 'var(--berry-500)' }}>
-                      {r.distance}m • {r.questionsCorrect}/{r.questionsAnswered} NCLEX correct
+                    <div style={{ fontWeight: 800, fontSize: '0.92rem' }}>{r.category}</div>
+                    <div style={{ fontSize: '0.78rem', fontWeight: 700, color: 'var(--ink-500)' }}>
+                      {r.distance}m • {r.questionsCorrect}/{r.questionsAnswered} correct • Best {r.bestStreak}x
                     </div>
                   </div>
-                  <span className="pill-badge">+{r.xpEarned} XP</span>
+                  <div className="font-display" style={{ fontWeight: 700, color: 'var(--sun-600)', fontSize: '1.1rem' }}>
+                    {r.score.toLocaleString()} pts
+                  </div>
                 </div>
               ))}
             </div>
-          )}
-        </section>
+          </section>
+        )}
       </div>
     </div>
   );

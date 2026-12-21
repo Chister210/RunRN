@@ -15,7 +15,7 @@ interface AdminScreenProps {
   onBack: () => void;
 }
 
-const SESSION_SECRET_KEY = 'runrn_admin_secret_session';
+const SESSION_SECRET_KEY = 'studydash_admin_secret_session';
 
 function formatDateTime(iso: string): string {
   try {
@@ -119,238 +119,148 @@ export function AdminScreen({ activeEmail, onBack }: AdminScreenProps) {
   }, [users]);
 
   const handleExportCsv = () => {
-    const header = ['Email', 'Nurse Name', 'Login Count', 'First Seen', 'Last Active'];
-    const rows = users.map((u) => [
-      `"${u.email.replace(/"/g, '""')}"`,
-      `"${u.displayName.replace(/"/g, '""')}"`,
+    const header = ['Email', 'Display Name', 'Logins', 'First Seen', 'Last Active'];
+    const rows = filteredUsers.map((u) => [
+      u.email,
+      u.displayName,
       String(u.loginCount),
-      `"${u.firstSeenAt}"`,
-      `"${u.lastSeenAt}"`,
+      u.firstSeenAt,
+      u.lastSeenAt,
     ]);
-    const csv = [header.join(','), ...rows.map((r) => r.join(','))].join('\n');
+    const csv = [header, ...rows]
+      .map((cols) => cols.map((c) => `"${c.replace(/"/g, '""')}"`).join(','))
+      .join('\n');
     const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `runrn-students-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.download = `studydash-reviewers-${new Date().toISOString().slice(0, 10)}.csv`;
     a.click();
     URL.revokeObjectURL(url);
   };
 
   return (
     <div className="page-shell">
-      <div className="bg-blobs">
-        <div className="bg-blob" style={{ width: 260, height: 260, top: -60, right: -60 }} />
-        <div className="bg-blob" style={{ width: 300, height: 300, bottom: -80, left: -70 }} />
-      </div>
-
       <div className="page-container" style={{ maxWidth: 860 }}>
-        {/* Header */}
         <header style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
           <button className="btn-white" onClick={onBack}>
             <ArrowLeft size={18} />
             <span>Back</span>
           </button>
-
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            {unlockedSecret && (
-              <button className="btn-white" style={{ padding: '8px 14px', fontSize: '0.84rem' }} onClick={handleLock}>
-                <Lock size={15} />
-                <span>Lock</span>
-              </button>
-            )}
-            <div className="pill-badge" style={{ background: '#FFFFFF', border: '2px solid var(--pink-200)' }}>
-              <Shield size={15} />
-              <span>Owner Admin</span>
-            </div>
+          <div className="pill-badge" style={{ background: '#FFFFFF', border: '2px solid var(--sun-300)' }}>
+            <Shield size={15} />
+            <span>Owner Admin Directory</span>
           </div>
         </header>
 
         {!unlockedSecret ? (
-          <section
-            className="cute-card"
-            style={{
-              maxWidth: 460,
-              marginInline: 'auto',
-              width: '100%',
-              textAlign: 'center',
-              display: 'flex',
-              flexDirection: 'column',
-              gap: 14,
-            }}
-          >
-            <div style={{ display: 'flex', justifyContent: 'center' }}>
-              <span className="pill-badge">
+          <section className="cute-card" style={{ maxWidth: 460, marginInline: 'auto', width: '100%' }}>
+            <div style={{ textAlign: 'center', marginBottom: 14 }}>
+              <div className="pill-badge" style={{ marginBottom: 8 }}>
                 <Lock size={14} /> Protected Area
-              </span>
+              </div>
+              <h1 style={{ fontSize: '1.65rem', color: 'var(--sun-600)' }}>Admin Passcode</h1>
+              <p style={{ fontSize: '0.86rem', fontWeight: 700, color: 'var(--ink-500)', marginTop: 4 }}>
+                Signed in as {activeEmail}
+              </p>
             </div>
-            <h1 style={{ fontSize: '1.75rem', color: 'var(--pink-600)' }}>Admin Passcode 🛡️</h1>
-            <p style={{ fontSize: '0.9rem', fontWeight: 700, color: 'var(--berry-700)' }}>
-              Enter your private Admin Passcode to view all students who signed in to RunRN.
-            </p>
 
             <form onSubmit={handleUnlock} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
               <input
-                className="cute-input"
                 type="password"
-                autoFocus
-                placeholder="Enter Admin Passcode"
+                className="cute-input"
                 value={passcodeInput}
-                onChange={(e) => {
-                  setPasscodeInput(e.target.value);
-                  if (error) setError(null);
-                }}
+                onChange={(e) => setPasscodeInput(e.target.value)}
+                placeholder="Enter ADMIN_SECRET passcode"
               />
-
               {error && (
-                <div
-                  style={{
-                    fontSize: '0.84rem',
-                    fontWeight: 800,
-                    color: '#E11D48',
-                    background: '#FFF1F4',
-                    border: '1.5px solid #FECDD3',
-                    borderRadius: 12,
-                    padding: '8px 12px',
-                  }}
-                >
-                  {error}
-                </div>
+                <div style={{ color: '#DC2626', fontSize: '0.84rem', fontWeight: 700 }}>{error}</div>
               )}
-
-              <button type="submit" className="btn-pink" disabled={loading}>
-                <Shield size={18} />
-                <span>{loading ? 'Checking...' : 'Unlock Student List'}</span>
+              <button type="submit" className="btn-primary" disabled={loading}>
+                {loading ? 'Verifying...' : 'Unlock Reviewer Directory'}
               </button>
             </form>
           </section>
         ) : (
-          <>
-            {/* Overview Stats */}
-            <section className="cute-card">
-              <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 12 }}>
-                <div>
-                  <h1 style={{ fontSize: '1.8rem', color: 'var(--pink-600)' }}>Student Email Directory 🩺</h1>
-                  <p style={{ fontSize: '0.88rem', fontWeight: 700, color: 'var(--berry-700)', marginTop: 2 }}>
-                    Private owner view ({activeEmail})
-                  </p>
-                </div>
-
-                <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-                  <button
-                    className="btn-white"
-                    style={{ padding: '9px 15px', fontSize: '0.86rem' }}
-                    disabled={loading}
-                    onClick={() => void fetchUsers(unlockedSecret)}
-                  >
-                    <RefreshCw size={15} />
-                    <span>{loading ? 'Refreshing...' : 'Refresh'}</span>
-                  </button>
-                  <button
-                    className="btn-pink"
-                    style={{ padding: '9px 16px', fontSize: '0.86rem' }}
-                    disabled={users.length === 0}
-                    onClick={handleExportCsv}
-                  >
-                    <Download size={15} />
-                    <span>Export CSV</span>
-                  </button>
-                </div>
+          <section className="cute-card" style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
+              <h1 style={{ fontSize: '1.65rem', color: 'var(--sun-600)', display: 'flex', alignItems: 'center', gap: 8 }}>
+                <Users size={22} /> Reviewer Directory
+              </h1>
+              <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                <button className="btn-white" onClick={() => void fetchUsers(unlockedSecret)} disabled={loading}>
+                  <RefreshCw size={15} /> Refresh
+                </button>
+                <button className="btn-white" onClick={handleExportCsv}>
+                  <Download size={15} /> CSV
+                </button>
+                <button className="btn-white" onClick={handleLock}>
+                  <Lock size={15} /> Lock
+                </button>
               </div>
+            </div>
 
-              <div
-                style={{
-                  display: 'grid',
-                  gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))',
-                  gap: 10,
-                  marginTop: 16,
-                }}
-              >
-                <div style={{ background: 'var(--pink-50)', borderRadius: 18, padding: 14, textAlign: 'center' }}>
-                  <div style={{ fontSize: '0.76rem', fontWeight: 800, color: 'var(--pink-500)' }}>UNIQUE STUDENTS</div>
-                  <div className="font-display" style={{ fontSize: '1.6rem', fontWeight: 700 }}>
-                    {users.length}
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 10 }}>
+              <div style={{ background: 'var(--sun-50)', border: '1.5px solid var(--sun-200)', borderRadius: 16, padding: 12, textAlign: 'center' }}>
+                <div style={{ fontSize: '0.74rem', fontWeight: 800, color: 'var(--sun-600)' }}>TOTAL REVIEWERS</div>
+                <div className="font-display" style={{ fontSize: '1.45rem', fontWeight: 700 }}>{users.length}</div>
+              </div>
+              <div style={{ background: 'var(--sun-50)', border: '1.5px solid var(--sun-200)', borderRadius: 16, padding: 12, textAlign: 'center' }}>
+                <div style={{ fontSize: '0.74rem', fontWeight: 800, color: 'var(--sun-600)' }}>ACTIVE TODAY</div>
+                <div className="font-display" style={{ fontSize: '1.45rem', fontWeight: 700 }}>{activeTodayCount}</div>
+              </div>
+              <div style={{ background: 'var(--sun-50)', border: '1.5px solid var(--sun-200)', borderRadius: 16, padding: 12, textAlign: 'center' }}>
+                <div style={{ fontSize: '0.74rem', fontWeight: 800, color: 'var(--sun-600)' }}>TOTAL LOGINS</div>
+                <div className="font-display" style={{ fontSize: '1.45rem', fontWeight: 700 }}>{totalLogins}</div>
+              </div>
+            </div>
+
+            <div style={{ position: 'relative' }}>
+              <Search size={16} color="#8C5E3C" style={{ position: 'absolute', left: 14, top: '50%', transform: 'translateY(-50%)' }} />
+              <input
+                className="cute-input"
+                style={{ paddingLeft: 38 }}
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder="Search by email or name..."
+              />
+            </div>
+
+            {error && <div style={{ color: '#DC2626', fontSize: '0.84rem', fontWeight: 700 }}>{error}</div>}
+
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+              {filteredUsers.map((u) => (
+                <div
+                  key={u.email}
+                  style={{
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    alignItems: 'center',
+                    flexWrap: 'wrap',
+                    gap: 8,
+                    background: 'var(--sun-50)',
+                    border: '1.5px solid var(--sun-200)',
+                    borderRadius: 14,
+                    padding: '10px 14px',
+                  }}
+                >
+                  <div>
+                    <div style={{ fontWeight: 800, fontSize: '0.94rem' }}>{u.displayName}</div>
+                    <div style={{ fontSize: '0.8rem', fontWeight: 700, color: 'var(--ink-500)' }}>{u.email}</div>
+                  </div>
+                  <div style={{ textAlign: 'right', fontSize: '0.78rem', fontWeight: 700, color: 'var(--ink-700)' }}>
+                    <div>{u.loginCount} login{u.loginCount === 1 ? '' : 's'}</div>
+                    <div style={{ color: 'var(--ink-500)' }}>Last: {formatDateTime(u.lastSeenAt)}</div>
                   </div>
                 </div>
-                <div style={{ background: 'var(--pink-50)', borderRadius: 18, padding: 14, textAlign: 'center' }}>
-                  <div style={{ fontSize: '0.76rem', fontWeight: 800, color: 'var(--pink-500)' }}>TOTAL LOGINS</div>
-                  <div className="font-display" style={{ fontSize: '1.6rem', fontWeight: 700 }}>
-                    {totalLogins}
-                  </div>
-                </div>
-                <div style={{ background: 'var(--pink-50)', borderRadius: 18, padding: 14, textAlign: 'center' }}>
-                  <div style={{ fontSize: '0.76rem', fontWeight: 800, color: 'var(--pink-500)' }}>ACTIVE TODAY</div>
-                  <div className="font-display" style={{ fontSize: '1.6rem', fontWeight: 700 }}>
-                    {activeTodayCount}
-                  </div>
-                </div>
-              </div>
-            </section>
-
-            {/* Search & Student List */}
-            <section className="cute-card" style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-              <div style={{ position: 'relative' }}>
-                <Search
-                  size={17}
-                  color="#9F6784"
-                  style={{ position: 'absolute', left: 14, top: '50%', transform: 'translateY(-50%)' }}
-                />
-                <input
-                  className="cute-input"
-                  style={{ paddingLeft: 40 }}
-                  placeholder="Search by email or nurse name..."
-                  value={search}
-                  onChange={(e) => setSearch(e.target.value)}
-                />
-              </div>
-
-              {error && (
-                <div style={{ color: '#E11D48', fontWeight: 800, fontSize: '0.86rem' }}>{error}</div>
+              ))}
+              {!loading && filteredUsers.length === 0 && (
+                <p style={{ textAlign: 'center', color: 'var(--ink-500)', fontWeight: 700, padding: '16px 0' }}>
+                  No reviewers found yet.
+                </p>
               )}
-
-              {filteredUsers.length === 0 ? (
-                <div style={{ textAlign: 'center', padding: '24px 10px', color: 'var(--berry-500)', fontWeight: 700 }}>
-                  <Users size={28} style={{ marginBottom: 6, opacity: 0.6 }} />
-                  <div>{users.length === 0 ? 'No students have logged in yet.' : 'No matching emails found.'}</div>
-                </div>
-              ) : (
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-                  {filteredUsers.map((u) => (
-                    <div
-                      key={u.email}
-                      style={{
-                        display: 'flex',
-                        flexWrap: 'wrap',
-                        justifyContent: 'space-between',
-                        alignItems: 'center',
-                        gap: 10,
-                        padding: '12px 15px',
-                        borderRadius: 16,
-                        background: 'var(--pink-50)',
-                        border: '1.5px solid var(--pink-100)',
-                      }}
-                    >
-                      <div>
-                        <div className="font-display" style={{ fontWeight: 700, fontSize: '1.02rem', color: 'var(--berry-900)' }}>
-                          {u.displayName}{' '}
-                          <span style={{ fontWeight: 700, fontSize: '0.86rem', color: 'var(--pink-600)' }}>
-                            ({u.email})
-                          </span>
-                        </div>
-                        <div style={{ fontSize: '0.78rem', fontWeight: 700, color: 'var(--berry-500)', marginTop: 2 }}>
-                          First seen: {formatDateTime(u.firstSeenAt)} • Last active: {formatDateTime(u.lastSeenAt)}
-                        </div>
-                      </div>
-
-                      <span className="pill-badge">
-                        {u.loginCount} {u.loginCount === 1 ? 'login' : 'logins'}
-                      </span>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </section>
-          </>
+            </div>
+          </section>
         )}
       </div>
     </div>

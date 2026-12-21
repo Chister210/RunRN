@@ -1,13 +1,15 @@
-# 🩺 RunRN — Cute NCLEX Nursing Study Runner
+# 🌻 StudyDash — Philippine Literature Review Runner
 
-**RunRN** is a Subway Surfers–style 3D endless runner built for nursing students! Dash down the pastel pink & white Blush Wing, dodge med carts, jump over spill barriers, slide under hanging hospital banners, collect capsules & PPE shields, and sprint through the right **A / B / C NCLEX Answer Lane**!
+**StudyDash** is a sunny-yellow, Subway Surfers–style 3D endless runner and interactive quiz drill game built for review centers, aspiring teachers (LET reviewees), and learners everywhere! Dash down the sunlit Library & Review Hall with **Choco** and **MikMik**, dodge library book carts, jump over book barriers, slide under hanging review banners, collect golden stars & Focus Shields, and sprint through the right **A / B / C Philippine Literature Answer Lane**!
 
-## ✨ Tech Stack
-- **Game Engine:** Phaser 3 (game loop, input, swipe gestures, 2D particle VFX, floating score popups) + Three.js (3D pastel hospital corridor, animated 3D nurse avatar, 3D obstacles, collectibles & glowing quiz gates)
-- **Frontend UI:** React 19 + TypeScript (menus, NCLEX study dashboard, settings, pause modal, results & rationale review — kept cleanly in normal DOM UI)
-- **Bundler:** Vite
+## ✨ Features & Tech Stack
+- **120 High-Yield LET-Aligned Questions:** Covering 8 Philippine Literature subtopics (*Pre-Colonial & Folk Lit*, *Spanish Era & Propaganda*, *American & Commonwealth*, *Japanese & Post-War Era*, *Contemporary & 21st Century*, *Pen Names & Firsts*, *National Artists & Works*, and *Literary Devices & Excerpts*) with rationales and mnemonics.
+- **Two Study Modes:**
+  - **Endless Runner:** 3D sunlit Library & Review Hall powered by Three.js + Phaser 3.
+  - **Review Drill:** Focused flashcard & timed quiz mode with weakest-item targeting and instant rationale review.
+- **Frontend UI:** React 19 + TypeScript + Vite
 - **Mobile Packaging:** Capacitor (`capacitor.config.ts`)
-- **Backend:** Supabase (`@supabase/supabase-js` + `supabase/schema.sql`, with instant local-storage study mode fallback)
+- **Backend & Sync:** Optional Supabase cloud sync + Vercel Blob user directory
 
 ## 🚀 Quick Start
 
@@ -17,20 +19,6 @@ npm run dev
 ```
 
 Open `http://localhost:5173` in your browser!
-
-## ☁️ Enabling Supabase Cloud Sync (Optional)
-1. Copy `.env.example` to `.env` and add your `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`.
-2. Run the SQL in `supabase/schema.sql` inside your Supabase SQL Editor.
-3. Open **Settings** inside RunRN to sign up or sign in and sync your shifts, XP, and question mastery.
-
-## 📱 Building for Mobile with Capacitor
-
-```bash
-npm run build
-npx cap add android   # or ios
-npx cap sync
-npx cap open android  # or ios
-```
 
 ## 🎮 Controls
 - **Desktop:** `Left`/`Right` or `A`/`D` (switch lanes), `Up`/`W`/`Space` (jump), `Down`/`S` (slide), `P`/`Esc` (pause)

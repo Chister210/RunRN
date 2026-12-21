@@ -1,4 +1,4 @@
-// Cute procedural Web Audio sound effects for RunRN (zero external audio dependencies)
+// Procedural Web Audio sound effects for StudyDash (zero external audio dependencies)
 
 class SoundEffects {
   private ctx: AudioContext | null = null;

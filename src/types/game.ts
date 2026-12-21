@@ -1,19 +1,21 @@
-export type NursingCategory =
+export type StudyCategory =
   | 'All Topics'
-  | 'Emergency & Disaster'
-  | 'Critical Care & ABG'
-  | 'Neurologic Nursing'
-  | 'Communicable Diseases'
-  | 'Community Health (CHN)'
-  | 'Med-Surg, OB & Psych';
+  | 'Pre-Colonial & Folk Lit'
+  | 'Spanish Era & Propaganda'
+  | 'American & Commonwealth'
+  | 'Japanese & Post-War Era'
+  | 'Contemporary & 21st Century'
+  | 'Pen Names & Firsts'
+  | 'National Artists & Works'
+  | 'Literary Devices & Excerpts';
 
-export type SpecificCategory = Exclude<NursingCategory, 'All Topics'>;
+export type SpecificCategory = Exclude<StudyCategory, 'All Topics'>;
 
-export type DifficultyMode = 'relaxed' | 'standard' | 'code-blue';
+export type DifficultyMode = 'relaxed' | 'standard' | 'blitz';
 
-export type AvatarId = 'skylie' | 'aia';
+export type AvatarId = 'choco' | 'mikmik';
 
-export type AppScreen = 'menu' | 'playing' | 'ward-rounds' | 'results' | 'dashboard' | 'settings' | 'admin';
+export type AppScreen = 'menu' | 'playing' | 'review-drill' | 'results' | 'dashboard' | 'settings' | 'admin';
 
 export interface AdminUserRecord {
   email: string;
@@ -23,11 +25,11 @@ export interface AdminUserRecord {
   loginCount: number;
 }
 
-export type WardDeckFilter = 'all' | 'weakest' | 'unseen';
-export type WardRoundLength = 10 | 20 | 'endless';
+export type DrillDeckFilter = 'all' | 'weakest' | 'unseen';
+export type DrillRoundLength = 10 | 20 | 'endless';
 
-export interface WardSessionSummary {
-  category: NursingCategory;
+export interface DrillSessionSummary {
+  category: StudyCategory;
   questionsAnswered: number;
   questionsCorrect: number;
   bestStreak: number;
@@ -35,7 +37,7 @@ export interface WardSessionSummary {
   answeredQuestions: AnsweredQuestionRecord[];
 }
 
-export interface NursingQuestion {
+export interface StudyQuestion {
   id: string;
   category: SpecificCategory;
   difficulty: 'easy' | 'medium' | 'hard';
@@ -48,7 +50,7 @@ export interface NursingQuestion {
 }
 
 export interface AnsweredQuestionRecord {
-  question: NursingQuestion;
+  question: StudyQuestion;
   chosenLane: 0 | 1 | 2;
   isCorrect: boolean;
   timestamp: number;
@@ -58,7 +60,7 @@ export interface RunSummary {
   id: string;
   score: number;
   distance: number;
-  category: NursingCategory;
+  category: StudyCategory;
   difficulty: DifficultyMode;
   questionsAnswered: number;
   questionsCorrect: number;
@@ -86,7 +88,7 @@ export interface GameSettings {
   avatarId: AvatarId;
   showRationaleToast: boolean;
   showTouchControls: boolean;
-  nurseName: string;
+  playerName: string;
 }
 
 export interface StudyProfile {
@@ -100,14 +102,14 @@ export interface StudyProfile {
 }
 
 export interface ActiveQuizState {
-  question: NursingQuestion;
+  question: StudyQuestion;
   /** 0 to 1 progress as the quiz gate approaches the player */
   progress: number;
   playerLane: 0 | 1 | 2;
 }
 
 export interface QuizReviewState {
-  question: NursingQuestion;
+  question: StudyQuestion;
   chosenLane: 0 | 1 | 2;
   isCorrect: boolean;
   bonusPoints: number;

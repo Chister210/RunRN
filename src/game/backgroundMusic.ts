@@ -1,4 +1,4 @@
-// Cute procedural Web Audio background music sequencer for RunRN
+// Procedural Web Audio background music sequencer for StudyDash
 // Zero external audio assets — works offline and in Capacitor mobile builds.
 
 export type BgmMode = 'menu' | 'run';

@@ -5,10 +5,10 @@ import type {
   DifficultyMode,
   GameHudState,
   GameSettings,
-  NursingCategory,
-  NursingQuestion,
   QuizReviewState,
   RunSummary,
+  StudyCategory,
+  StudyQuestion,
 } from '../types/game';
 import { gameEvents, type MobileAction } from './eventBus';
 import { sfx } from './soundEffects';
@@ -23,7 +23,7 @@ import {
 } from './ThreeRunnerWorld';
 
 export interface RunConfig {
-  category: NursingCategory;
+  category: StudyCategory;
   difficulty: DifficultyMode;
   previousHighScore: number;
   settings: GameSettings;
@@ -47,7 +47,7 @@ const DIFFICULTY_TUNING: Record<
     quizInterval: 10,
     quizGateSpeedFactor: 0.8,
   },
-  'code-blue': {
+  blitz: {
     baseSpeed: 23,
     maxSpeed: 36,
     speedRamp: 0.3,
@@ -56,11 +56,10 @@ const DIFFICULTY_TUNING: Record<
   },
 };
 
-export class RunRNScene extends Phaser.Scene {
+export class StudyDashScene extends Phaser.Scene {
   private threeWorld!: ThreeRunnerWorld;
   private config!: RunConfig;
 
-  // Player state
   private lane: 0 | 1 | 2 = 1;
   private playerX = 0;
   private playerY = 0;
@@ -70,7 +69,6 @@ export class RunRNScene extends Phaser.Scene {
   private slideTimer = 0;
   private invulnTimer = 0;
 
-  // Run state
   private speed = 18.5;
   private distance = 0;
   private score = 0;
@@ -88,42 +86,36 @@ export class RunRNScene extends Phaser.Scene {
   private feedbackCounter = 0;
   private lastFeedback: GameHudState['lastFeedback'] = null;
 
-  // Entities
   private nextEntityId = 1;
   private obstacles: WorldObstacle[] = [];
   private collectibles: WorldCollectible[] = [];
   private activeGate: {
     gate: WorldQuizGate;
-    question: NursingQuestion;
+    question: StudyQuestion;
     startZ: number;
   } | null = null;
 
-  // Timers
   private obstacleTimer = 1.6;
   private collectibleTimer = 0.9;
   private quizTimer = 5.2;
   private hudEmitTimer = 0;
 
-  // Question deck
-  private questionPool: NursingQuestion[] = [];
+  private questionPool: StudyQuestion[] = [];
   private questionCursor = 0;
   private answeredQuestions: AnsweredQuestionRecord[] = [];
 
-  // Swipe tracking
   private pointerStartX = 0;
   private pointerStartY = 0;
   private pointerActive = false;
 
-  // Phaser 2D VFX
-  private heartEmitter!: Phaser.GameObjects.Particles.ParticleEmitter;
+  private starEmitter!: Phaser.GameObjects.Particles.ParticleEmitter;
   private sparkleEmitter!: Phaser.GameObjects.Particles.ParticleEmitter;
   private flashRect!: Phaser.GameObjects.Rectangle;
 
-  // Event cleanup
   private unsubscribers: Array<() => void> = [];
 
   constructor() {
-    super({ key: 'RunRNScene' });
+    super({ key: 'StudyDashScene' });
   }
 
   public attachWorld(world: ThreeRunnerWorld, config: RunConfig): void {
@@ -134,22 +126,20 @@ export class RunRNScene extends Phaser.Scene {
   public create(): void {
     this.createParticleTextures();
 
-    // Screen flash overlay in Phaser 2D canvas
     this.flashRect = this.add
-      .rectangle(this.scale.width / 2, this.scale.height / 2, this.scale.width, this.scale.height, 0xff5c93, 0)
+      .rectangle(this.scale.width / 2, this.scale.height / 2, this.scale.width, this.scale.height, 0xf59e0b, 0)
       .setDepth(50);
 
-    // Phaser particle emitters for cute hearts & sparkles
-    this.heartEmitter = this.add.particles(0, 0, 'cute-heart', {
+    this.starEmitter = this.add.particles(0, 0, 'gold-star', {
       speed: { min: 90, max: 260 },
       angle: { min: 210, max: 330 },
-      scale: { start: 0.9, end: 0 },
+      scale: { start: 0.95, end: 0 },
       alpha: { start: 1, end: 0 },
       lifespan: 750,
       gravityY: 240,
       emitting: false,
     });
-    this.heartEmitter.setDepth(40);
+    this.starEmitter.setDepth(40);
 
     this.sparkleEmitter = this.add.particles(0, 0, 'cute-sparkle', {
       speed: { min: 80, max: 220 },
@@ -178,19 +168,19 @@ export class RunRNScene extends Phaser.Scene {
   }
 
   private createParticleTextures(): void {
-    if (!this.textures.exists('cute-heart')) {
+    if (!this.textures.exists('gold-star')) {
       const g = this.make.graphics({ x: 0, y: 0 }, false);
-      g.fillStyle(0xff4f8b, 1);
-      g.fillCircle(9, 9, 7);
-      g.fillCircle(19, 9, 7);
-      g.fillTriangle(2, 11, 26, 11, 14, 25);
-      g.generateTexture('cute-heart', 28, 28);
+      g.fillStyle(0xfbbf24, 1);
+      g.fillCircle(14, 14, 9);
+      g.fillStyle(0xfef08a, 1);
+      g.fillCircle(14, 14, 5);
+      g.generateTexture('gold-star', 28, 28);
       g.destroy();
     }
 
     if (!this.textures.exists('cute-sparkle')) {
       const g = this.make.graphics({ x: 0, y: 0 }, false);
-      g.fillStyle(0xffffff, 1);
+      g.fillStyle(0xfffbeb, 1);
       g.fillTriangle(12, 0, 15, 12, 9, 12);
       g.fillTriangle(12, 24, 15, 12, 9, 12);
       g.fillTriangle(0, 12, 12, 9, 12, 15);
@@ -215,7 +205,6 @@ export class RunRNScene extends Phaser.Scene {
       this.input.keyboard.on('keydown-ESC', () => this.togglePause());
     }
 
-    // Touch / Mouse swipe controls directly on the Phaser canvas
     this.input.on('pointerdown', (pointer: Phaser.Input.Pointer) => {
       this.pointerStartX = pointer.x;
       this.pointerStartY = pointer.y;
@@ -302,7 +291,6 @@ export class RunRNScene extends Phaser.Scene {
     this.collectibleTimer = 0.85;
     this.quizTimer = 4.8;
 
-    // Shuffle nursing questions for this run
     const pool = getQuestionsByCategory(this.config.category);
     this.questionPool = Phaser.Utils.Array.Shuffle([...pool]);
     this.questionCursor = 0;
@@ -310,7 +298,7 @@ export class RunRNScene extends Phaser.Scene {
     this.emitHud();
   }
 
-  private nextQuestion(): NursingQuestion {
+  private nextQuestion(): StudyQuestion {
     if (this.questionCursor >= this.questionPool.length) {
       this.questionPool = Phaser.Utils.Array.Shuffle([...this.questionPool]);
       this.questionCursor = 0;
@@ -332,7 +320,6 @@ export class RunRNScene extends Phaser.Scene {
       this.endRun();
       return;
     }
-    // Brief grace window when resuming so the player can get their bearings
     this.invulnTimer = Math.max(this.invulnTimer, 1.2);
     this.obstacleTimer = Math.max(this.obstacleTimer, 1.4);
     this.emitHud();
@@ -361,7 +348,6 @@ export class RunRNScene extends Phaser.Scene {
   private triggerSlide(): void {
     if (this.isPaused || this.isGameOver || this.pendingReview || this.reactionShowcase) return;
     if (this.isJumping) {
-      // Fast-fall slam into slide!
       this.vy = -20;
     }
     this.isSliding = true;
@@ -373,7 +359,6 @@ export class RunRNScene extends Phaser.Scene {
     if (!this.threeWorld) return;
     const dt = Math.min(deltaMs / 1000, 0.05);
 
-    // Showcase the avatar turning around (happy or sad) for ~1.2s BEFORE opening review or resuming!
     if (this.reactionShowcase) {
       this.reactionShowcase.timer -= dt;
       this.threeWorld.updateReaction(dt, this.reactionShowcase.mood);
@@ -391,7 +376,6 @@ export class RunRNScene extends Phaser.Scene {
           this.pendingGameOver = false;
           this.endRun();
         } else {
-          // Resuming after an obstacle bump — clear any nearby obstacles so it feels fair
           this.invulnTimer = Math.max(this.invulnTimer, 1.3);
           this.obstacleTimer = Math.max(this.obstacleTimer, 1.2);
           this.emitHud();
@@ -412,18 +396,15 @@ export class RunRNScene extends Phaser.Scene {
     }
 
     const tuning = DIFFICULTY_TUNING[this.config.difficulty];
-    // Slightly ease speed while a nursing question is active so reading feels great
     const effectiveSpeed = this.activeGate ? this.speed * tuning.quizGateSpeedFactor : this.speed;
 
     this.speed = Math.min(tuning.maxSpeed, this.speed + tuning.speedRamp * dt);
     this.distance += effectiveSpeed * dt;
     this.score += effectiveSpeed * dt * 1.4;
 
-    // Horizontal smooth lane interpolation
     const targetX = LANE_X[this.lane];
     this.playerX = Phaser.Math.Linear(this.playerX, targetX, Math.min(1, dt * 16));
 
-    // Jump physics
     if (this.isJumping) {
       this.playerY += this.vy * dt;
       this.vy -= 36 * dt;
@@ -434,7 +415,6 @@ export class RunRNScene extends Phaser.Scene {
       }
     }
 
-    // Slide timer
     if (this.isSliding) {
       this.slideTimer -= dt;
       if (this.slideTimer <= 0) {
@@ -446,19 +426,11 @@ export class RunRNScene extends Phaser.Scene {
       this.invulnTimer = Math.max(0, this.invulnTimer - dt);
     }
 
-    // Spawners
     this.updateSpawners(dt, tuning.quizInterval);
-
-    // Move & collide obstacles
     this.updateObstacles(dt, effectiveSpeed);
-
-    // Move & collect items
     this.updateCollectibles(dt, effectiveSpeed);
-
-    // Move & evaluate active nursing quiz gate
     this.updateQuizGate(dt, effectiveSpeed);
 
-    // Sync & render Three.js world
     this.threeWorld.update(
       dt,
       {
@@ -475,7 +447,6 @@ export class RunRNScene extends Phaser.Scene {
     );
     this.threeWorld.render();
 
-    // Emit HUD snapshot ~15 times/sec
     this.hudEmitTimer -= dt;
     if (this.hudEmitTimer <= 0) {
       this.hudEmitTimer = 0.065;
@@ -484,7 +455,6 @@ export class RunRNScene extends Phaser.Scene {
   }
 
   private updateSpawners(dt: number, quizInterval: number): void {
-    // Quiz gate spawner
     if (!this.activeGate) {
       this.quizTimer -= dt;
       if (this.quizTimer <= 0) {
@@ -493,7 +463,6 @@ export class RunRNScene extends Phaser.Scene {
       }
     }
 
-    // Pause obstacle spawning while a nursing quiz gate is approaching so player can focus
     if (!this.activeGate) {
       this.obstacleTimer -= dt;
       if (this.obstacleTimer <= 0) {
@@ -503,7 +472,6 @@ export class RunRNScene extends Phaser.Scene {
       }
     }
 
-    // Collectibles
     this.collectibleTimer -= dt;
     if (this.collectibleTimer <= 0) {
       this.spawnCollectibleRow();
@@ -516,7 +484,6 @@ export class RunRNScene extends Phaser.Scene {
     const lanes: Array<0 | 1 | 2> = [0, 1, 2];
     Phaser.Utils.Array.Shuffle(lanes);
 
-    // Spawn 1 or 2 obstacles, always leaving at least 1 lane clear!
     const count = Math.random() < 0.48 ? 2 : 1;
     const spawnZ = -86;
 
@@ -554,7 +521,7 @@ export class RunRNScene extends Phaser.Scene {
       return;
     }
 
-    const kind: CollectibleKind = roll < 0.3 && this.hearts < this.maxHearts ? 'heart' : 'pill';
+    const kind: CollectibleKind = roll < 0.3 && this.hearts < this.maxHearts ? 'heart' : 'star';
     const count = kind === 'heart' ? 1 : 3;
     for (let i = 0; i < count; i++) {
       const z = -80 - i * 3.1;
@@ -594,7 +561,6 @@ export class RunRNScene extends Phaser.Scene {
       obs.z += speed * dt;
       obs.mesh.position.z = obs.z;
 
-      // Collision window around player z = 0
       const zHitRange = obs.kind === 'tall' ? 1.35 : 0.8;
       if (!obs.hit && Math.abs(obs.z) < zHitRange && Math.abs(this.playerX - LANE_X[obs.lane]) < 0.95) {
         let collided = true;
@@ -606,7 +572,7 @@ export class RunRNScene extends Phaser.Scene {
 
         if (collided) {
           obs.hit = true;
-          this.handleDamage('Watch out for the med cart!');
+          this.handleDamage('Watch out for the book cart!');
         }
       }
 
@@ -670,11 +636,11 @@ export class RunRNScene extends Phaser.Scene {
         bonus = 250 + this.streak * 40;
         this.score += bonus;
         sfx.quizCorrect();
-        this.triggerFlash(0xff5c93, 0.2);
+        this.triggerFlash(0xf59e0b, 0.22);
         this.burstParticles(true);
-        this.spawnFloatingText(`NCLEX +${bonus}!`, '#FF2E7E', 0.42);
+        this.spawnFloatingText(`+${bonus}`, '#B45309', 0.42);
         if (this.streak >= 2) {
-          this.spawnFloatingText(`STREAK x${this.streak} 💖`, '#D91B68', 0.34);
+          this.spawnFloatingText(`STREAK x${this.streak}`, '#D97706', 0.34);
         }
       } else {
         this.streak = 0;
@@ -686,7 +652,6 @@ export class RunRNScene extends Phaser.Scene {
         }
       }
 
-      // Clear the passed gate and let the pup turn around & react for 1.2s BEFORE opening the Review Modal!
       this.threeWorld.removeObject(gate.group);
       this.activeGate = null;
 
@@ -715,29 +680,29 @@ export class RunRNScene extends Phaser.Scene {
   }
 
   private handleCollectible(kind: CollectibleKind): void {
-    if (kind === 'pill') {
+    if (kind === 'star') {
       this.score += 30;
       sfx.collectPill();
       this.burstParticles(false);
-      this.spawnFloatingText('+30 💊', '#FF5C93', 0.56);
+      this.spawnFloatingText('+30', '#D97706', 0.56);
     } else if (kind === 'heart') {
       sfx.collectPill();
       this.burstParticles(true);
       if (this.hearts < this.maxHearts) {
         this.hearts += 1;
-        this.spawnFloatingText('+1 HEART 💖', '#FF2D75', 0.48);
-        this.setFeedback('heal', 'Vital Boost! +1 Heart');
+        this.spawnFloatingText('+1 HEART', '#DC2626', 0.48);
+        this.setFeedback('heal', '+1 Heart');
       } else {
         this.score += 75;
-        this.spawnFloatingText('+75 💖', '#FF2D75', 0.52);
+        this.spawnFloatingText('+75', '#D97706', 0.52);
       }
     } else {
       this.hasShield = true;
       this.score += 50;
       sfx.collectShield();
       this.burstParticles(false);
-      this.spawnFloatingText('PPE SHIELD! ✨', '#D97706', 0.48);
-      this.setFeedback('shield', 'PPE Shield Active!');
+      this.spawnFloatingText('FOCUS SHIELD', '#B45309', 0.48);
+      this.setFeedback('shield', 'Focus Shield active');
     }
     this.emitHud();
   }
@@ -749,8 +714,8 @@ export class RunRNScene extends Phaser.Scene {
       this.hasShield = false;
       this.invulnTimer = 1.4;
       sfx.slide();
-      this.spawnFloatingText('SHIELD SAVED! 🛡️', '#D97706', 0.48);
-      this.setFeedback('shield', 'PPE Shield Absorbed Hit!');
+      this.spawnFloatingText('SHIELD SAVED', '#D97706', 0.48);
+      this.setFeedback('shield', 'Shield absorbed hit');
       this.emitHud();
       return;
     }
@@ -763,13 +728,12 @@ export class RunRNScene extends Phaser.Scene {
     } else {
       sfx.hitObstacle();
     }
-    this.triggerFlash(0xe11d48, 0.28);
+    this.triggerFlash(0xdc2626, 0.28);
     this.cameras.main.shake(180, 0.008);
-    this.spawnFloatingText('OUCH! -1 ❤️', '#E11D48', 0.5);
+    this.spawnFloatingText('-1 HEART', '#DC2626', 0.5);
 
     if (!fromQuiz) {
       this.setFeedback('wrong', reason);
-      // Turn the pup around looking sad for 1.15s when bumping an obstacle!
       sfx.quizWrong();
       this.reactionShowcase = {
         mood: 'sad',
@@ -847,11 +811,11 @@ export class RunRNScene extends Phaser.Scene {
     });
   }
 
-  private burstParticles(hearts: boolean): void {
+  private burstParticles(stars: boolean): void {
     const cx = this.scale.width * 0.5 + (this.lane - 1) * (this.scale.width * 0.14);
     const cy = this.scale.height * 0.62;
-    if (hearts) {
-      this.heartEmitter.explode(14, cx, cy);
+    if (stars) {
+      this.starEmitter.explode(14, cx, cy);
     }
     this.sparkleEmitter.explode(12, cx, cy);
   }

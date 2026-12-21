@@ -6,9 +6,9 @@ import { GameHUD } from './components/GameHUD';
 import { HomeMenu } from './components/HomeMenu';
 import { LoginScreen } from './components/LoginScreen';
 import { ResultsScreen } from './components/ResultsScreen';
+import { ReviewDrillScreen } from './components/ReviewDrillScreen';
 import { SettingsScreen } from './components/SettingsScreen';
 import { StudyDashboard } from './components/StudyDashboard';
-import { WardRoundsScreen } from './components/WardRoundsScreen';
 import { bgm } from './game/backgroundMusic';
 import { gameEvents } from './game/eventBus';
 import { isSupabaseConfigured, supabase } from './lib/supabase';
@@ -20,7 +20,7 @@ import {
   loadRunHistory,
   loadSettings,
   recordCompletedRun,
-  recordWardSession,
+  recordDrillSession,
   resetLocalProgress,
   saveSettings,
   signInWithEmailLocal,
@@ -29,13 +29,13 @@ import {
 import type {
   AppScreen,
   DifficultyMode,
+  DrillSessionSummary,
   GameHudState,
   GameSettings,
-  NursingCategory,
   QuestionMasteryRecord,
   RunSummary,
+  StudyCategory,
   StudyProfile,
-  WardSessionSummary,
 } from './types/game';
 
 const INITIAL_HUD: GameHudState = {
@@ -71,7 +71,6 @@ export function App() {
     bgm.setVolume(nextSettings.musicVolume);
   }, []);
 
-  // Sync Supabase Magic Link session automatically when Supabase is configured
   useEffect(() => {
     if (!isSupabaseConfigured || !supabase) return;
 
@@ -119,7 +118,7 @@ export function App() {
     setScreen('menu');
   }, []);
 
-  const [selectedCategory, setSelectedCategory] = useState<NursingCategory>('All Topics');
+  const [selectedCategory, setSelectedCategory] = useState<StudyCategory>('All Topics');
   const [showCharSelect, setShowCharSelect] = useState(false);
   const [runSeed, setRunSeed] = useState(1);
   const [hud, setHud] = useState<GameHudState>(INITIAL_HUD);
@@ -145,7 +144,6 @@ export function App() {
     };
   }, []);
 
-  // Unlock Web Audio BGM on the first user interaction
   useEffect(() => {
     bgm.setEnabled(settings.musicEnabled);
     bgm.setVolume(settings.musicVolume);
@@ -162,12 +160,10 @@ export function App() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Switch BGM mood between Menu and Active Run
   useEffect(() => {
     bgm.setMode(screen === 'playing' ? 'run' : 'menu');
   }, [screen]);
 
-  // Softly duck music volume when paused or reviewing a rationale
   useEffect(() => {
     bgm.setDucked(screen === 'playing' && (hud.isPaused || Boolean(hud.pendingReview)));
   }, [screen, hud.isPaused, hud.pendingReview]);
@@ -188,7 +184,7 @@ export function App() {
     [handleUpdateSettings, settings]
   );
 
-  const startShift = useCallback((overrideCategory?: NursingCategory) => {
+  const startRun = useCallback((overrideCategory?: StudyCategory) => {
     if (overrideCategory) {
       setSelectedCategory(overrideCategory);
     }
@@ -197,15 +193,15 @@ export function App() {
     setScreen('playing');
   }, []);
 
-  const openWardRounds = useCallback((overrideCategory?: NursingCategory) => {
+  const openReviewDrill = useCallback((overrideCategory?: StudyCategory) => {
     if (overrideCategory) {
       setSelectedCategory(overrideCategory);
     }
-    setScreen('ward-rounds');
+    setScreen('review-drill');
   }, []);
 
-  const handleWardSessionComplete = useCallback(async (summary: WardSessionSummary) => {
-    const updated = await recordWardSession(summary);
+  const handleDrillSessionComplete = useCallback(async (summary: DrillSessionSummary) => {
+    const updated = await recordDrillSession(summary);
     setProfile(updated.profile);
     setMastery(updated.mastery);
   }, []);
@@ -254,26 +250,26 @@ export function App() {
     return (
       <ResultsScreen
         summary={lastRun}
-        onPlayAgain={() => startShift()}
+        onPlayAgain={() => startRun()}
         onOpenDashboard={() => setScreen('dashboard')}
         onBackToMenu={() => setScreen('menu')}
       />
     );
   }
 
-  if (screen === 'ward-rounds') {
+  if (screen === 'review-drill') {
     return (
-      <WardRoundsScreen
+      <ReviewDrillScreen
         initialCategory={selectedCategory}
         mastery={mastery}
         settings={settings}
         onToggleAvatar={() =>
           handleUpdateSettings({
             ...settings,
-            avatarId: settings.avatarId === 'skylie' ? 'aia' : 'skylie',
+            avatarId: settings.avatarId === 'choco' ? 'mikmik' : 'choco',
           })
         }
-        onSessionComplete={handleWardSessionComplete}
+        onSessionComplete={handleDrillSessionComplete}
         onOpenDashboard={() => setScreen('dashboard')}
         onBackToMenu={() => setScreen('menu')}
       />
@@ -286,8 +282,8 @@ export function App() {
         profile={profile}
         runs={runs}
         mastery={mastery}
-        onPracticeTopic={(cat) => startShift(cat)}
-        onStudyTopic={(cat) => openWardRounds(cat)}
+        onPracticeTopic={(cat) => startRun(cat)}
+        onStudyTopic={(cat) => openReviewDrill(cat)}
         onBack={() => setScreen('menu')}
       />
     );
@@ -317,18 +313,19 @@ export function App() {
         onSelectDifficulty={handleSelectDifficulty}
         isAdmin={isAdmin}
         onStartRun={() => setShowCharSelect(true)}
-        onOpenWardRounds={() => openWardRounds()}
+        onOpenReviewDrill={() => openReviewDrill()}
         onOpenDashboard={() => setScreen('dashboard')}
         onOpenSettings={() => setScreen('settings')}
         onOpenAdmin={() => setScreen('admin')}
       />
+
       {showCharSelect && (
         <CharacterSelectModal
           selectedAvatar={settings.avatarId}
           onSelectAvatar={(avatarId) => handleUpdateSettings({ ...settings, avatarId })}
           onConfirm={() => {
             setShowCharSelect(false);
-            startShift();
+            startRun();
           }}
           onClose={() => setShowCharSelect(false)}
         />

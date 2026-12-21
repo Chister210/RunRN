@@ -1,8 +1,8 @@
 import type { CapacitorConfig } from '@capacitor/cli';
 
 const config: CapacitorConfig = {
-  appId: 'com.runrn.studygame',
-  appName: 'RunRN',
+  appId: 'com.studydash.reviewgame',
+  appName: 'StudyDash',
   webDir: 'dist',
   server: {
     androidScheme: 'https',
@@ -10,7 +10,7 @@ const config: CapacitorConfig = {
   plugins: {
     SplashScreen: {
       launchShowDuration: 1500,
-      backgroundColor: '#FFF5F8',
+      backgroundColor: '#FFFDF0',
       showSpinner: false,
     },
   },

@@ -1,9 +1,9 @@
 {
-  "name": "runrn",
+  "name": "studydash",
   "private": true,
   "version": "1.0.0",
   "type": "module",
-  "description": "RunRN - A cute Subway Surfers-style NCLEX nursing study endless runner built with Phaser 3, Three.js, React, TypeScript, Vite, Capacitor, and Supabase.",
+  "description": "StudyDash - A sunny-yellow endless runner and quiz drill game for review centers and teachers, featuring Philippine Literature LET review.",
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",

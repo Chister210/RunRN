@@ -24,7 +24,7 @@ export async function POST(request: Request): Promise<Response> {
       return Response.json({ error: 'Invalid email address' }, { status: 400 });
     }
 
-    const displayName = (body.displayName ?? '').trim() || 'Nurse';
+    const displayName = (body.displayName ?? '').trim() || 'Reviewer';
     const pathname = toBlobPathname(email);
     const nowIso = new Date().toISOString();
 
